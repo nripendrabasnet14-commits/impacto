@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IMPACTO - Asteroid Impact Simulator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+}
+body {
+  margin: 0;
+  background: radial-gradient(circle at center, #0f172a, #020617);
+  overflow-x: hidden;
+}
+.header {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.header-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+.logo {
+  font-size: 2rem;
+  color: #38bdf8;
+}
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 2rem;
+  gap: 2rem;
+  justify-content: center;
+}
+.globe-container, .params-container, .results-section {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1.5rem;
+  border-radius: 1rem;
+  width: 400px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+#globe-canvas {
+  width: 100%;
+  height: 300px;
+  border-radius: 1rem;
+  background: #000;
+}
+.param-group {
+  margin-bottom: 1.2rem;
+}
+.param-label {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  display: flex;
+  justify-content: space-between;
+}
+input[type="range"], select {
+  width: 100%;
+}
+.launch-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.launch-btn:hover {
+  transform: scale(1.02);
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+}
+.results-section {
+  display: none;
+}
+.results-section.visible {
+  display: block;
+}
+.result-box {
+  margin-top: 1rem;
+  background: rgba(255,255,255,0.05);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+.quick-targets {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.quick-targets button {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.5rem;
+  color: #fff;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.quick-targets button:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* 🔥 Fixed NASA Dropdown Style */
+#nasa-asteroid-list {
+  background: rgba(25, 25, 35, 0.9);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #e0f2fe;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  width: 100%;
+  font-size: 0.9rem;
+  cursor: pointer;
+  appearance: none;
+  transition: all 0.2s;
+}
+
+#nasa-asteroid-list option {
+  background-color: #0f172a;
+  color: #e0f2fe;
+}
+
+#nasa-asteroid-list:hover {
+  background: rgba(40, 60, 90, 0.9);
+}
+
+#nasa-asteroid-list:focus {
+  outline: 2px solid #38bdf8;
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-content">
+    <div class="logo">☄️</div>
+    <div>
+      <div class="title">IMPACTO</div>
+      <div style="font-size: 0.9rem; opacity: 0.8;">Asteroid Impact Visualization & Simulation Platform</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="globe-container">
+    <h3>🌍 Target Location</h3>
+    <canvas id="globe-canvas"></canvas>
+    <div class="quick-targets">
+      <button onclick="setTarget('New York',40.71,-74.01)">New York</button>
+      <button onclick="setTarget('Tokyo',35.68,139.76)">Tokyo</button>
+      <button onclick="setTarget('London',51.50,-0.12)">London</button>
+      <button onclick="setTarget('Kathmandu',27.71,85.32)">Kathmandu</button>
+      <button onclick="setTarget('Paris',48.85,2.35)">Paris</button>
+      <button onclick="setTarget('Sydney',-33.86,151.20)">Sydney</button>
+      <button onclick="setTarget('Los Angeles',34.05,-118.24)">Los Angeles</button>
+      <button onclick="setTarget('Mexico City',19.43,-99.13)">Mexico City</button>
+      <button onclick="setTarget('Moscow',55.75,37.61)">Moscow</button>
+      <button onclick="setTarget('Dubai',25.20,55.27)">Dubai</button>
+      <button onclick="setTarget('Singapore',1.35,103.82)">Singapore</button>
+      <button onclick="setTarget('Beijing',39.90,116.40)">Beijing</button>
+      <button onclick="setTarget('Delhi',28.61,77.20)">Delhi</button>
+      <button onclick="setTarget('Cairo',30.04,31.23)">Cairo</button>
+      <button onclick="setTarget('Rio de Janeiro',-22.91,-43.17)">Rio</button>
+      <button onclick="setTarget('Berlin',52.52,13.40)">Berlin</button>
+      <button onclick="setTarget('Toronto',43.65,-79.38)">Toronto</button>
+      <button onclick="setTarget('Johannesburg',-26.20,28.04)">Johannesburg</button>
+      <button onclick="setTarget('Seoul',37.56,126.97)">Seoul</button>
+      <button onclick="setTarget('Buenos Aires',-34.60,-58.38)">Buenos Aires</button>
+    </div>
+    <div style="margin-top:1rem;">
+      <div><b>Selected:</b> <span id="target-city">New York</span></div>
+      <div><b>Coordinates:</b> <span id="target-coords">40.71, -74.01</span></div>
+    </div>
+  </div>
+
+  <div class="params-container">
+    <h3>🪐 Asteroid Parameters</h3>
+    <button class="launch-btn" style="background:linear-gradient(135deg,#2563eb,#7c3aed); margin-bottom:1rem;" onclick="loadNASAData()">🛰 Load Real NASA Data</button>
+    <select id="nasa-asteroid-list" style="margin-bottom:1rem; display:none;" onchange="applyNASAData(this.value)">
+      <option selected disabled>Choose a real asteroid</option>
+    </select>
+    <div class="param-group">
+      <div class="param-label"><span>Diameter (m)</span><span id="diameter-val">100</span></div>
+      <input type="range" id="diameter" min="10" max="1000" value="100">
+    </div>
+    <div class="param-group">
+      <div class="param-label"><span>Velocity (km/s)</span><span id="velocity-val">20</span></div>
+      <input type="range" id="velocity" min="5" max="70" value="20">
+    </div>
+    <div class="param-group">
+      <div class="param-label"><span>Impact Angle (°)</span><span id="angle-val">45</span></div>
+      <input type="range" id="angle" min="15" max="90" value="45">
+    </div>
+    <div class="param-group">
+      <div class="param-label"><span>Composition</span><span id="density-name">Stony</span></div>
+      <select id="density">
+        <option value="1000">Ice</option>
+        <option value="2000">Carbonaceous</option>
+        <option value="3000" selected>Stony</option>
+        <option value="5000">Nickel-Iron</option>
+        <option value="8000">Pure Iron</option>
+      </select>
+    </div>
+    <button class="launch-btn" onclick="simulateImpact()">🚀 Launch Simulation</button>
+  </div>
+
+  <div class="results-section" id="results">
+    <h3>💥 Simulation Results</h3>
+    <div class="result-box"><b>Impact Energy:</b> <span id="impact-energy"></span> megatons TNT</div>
+    <div class="result-box"><b>Crater Diameter:</b> <span id="crater-diameter"></span> km</div>
+    <div class="result-box"><b>Airburst Altitude:</b> <span id="airburst-alt"></span> km</div>
+    <div class="result-box"><b>Casualty Estimate:</b> <span id="casualties"></span></div>
+  </div>
+</div>
+
+<script>
+// ---- Globe Setup ----
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(45, 400/300, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("globe-canvas"), antialias: true });
+renderer.setSize(400, 300);
+let globeGeo = new THREE.SphereGeometry(1, 32, 32);
+let globeMat = new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load("https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg") });
+let globe = new THREE.Mesh(globeGeo, globeMat);
+scene.add(globe);
+camera.position.z = 2.5;
+function animate() {
+  requestAnimationFrame(animate);
+  globe.rotation.y += 0.001;
+  renderer.render(scene, camera);
+}
+animate();
+
+// ---- City + Population Density ----
+const cityData = {
+  "New York": 10833,
+  "Tokyo": 6378,
+  "London": 5700,
+  "Kathmandu": 20500,
+  "Paris": 21300,
+  "Sydney": 400,
+  "Los Angeles": 3200,
+  "Mexico City": 6100,
+  "Moscow": 4900,
+  "Dubai": 860,
+  "Singapore": 8358,
+  "Beijing": 1320,
+  "Delhi": 11320,
+  "Cairo": 19800,
+  "Rio de Janeiro": 5300,
+  "Berlin": 4100,
+  "Toronto": 4334,
+  "Johannesburg": 3000,
+  "Seoul": 16000,
+  "Buenos Aires": 14700
+};
+
+let selectedCity = "New York";
+
+function setTarget(city, lat, lon) {
+  selectedCity = city;
+  document.getElementById("target-city").textContent = city;
+  document.getElementById("target-coords").textContent = lat.toFixed(2) + ", " + lon.toFixed(2);
+}
+
+["diameter","velocity","angle"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",()=>{
+    document.getElementById(id+"-val").textContent = document.getElementById(id).value;
+  });
+});
+document.getElementById("density").addEventListener("change",()=>{
+  const d = document.getElementById("density");
+  const names = {1000:"Ice",2000:"Carbonaceous",3000:"Stony",5000:"Nickel-Iron",8000:"Pure Iron"};
+  document.getElementById("density-name").textContent = names[d.value];
+});
+
+function simulateImpact() {
+  let D = parseFloat(document.getElementById("diameter").value);
+  let V = parseFloat(document.getElementById("velocity").value);
+  let A = parseFloat(document.getElementById("angle").value);
+  let rho = parseFloat(document.getElementById("density").value);
+  let mass = (4/3)*Math.PI*Math.pow(D/2,3)*rho;
+  let energy = 0.5*mass*Math.pow(V*1000,2);
+  let mt = energy/4.184e15;
+  let crater = (0.013*Math.pow(mt,1/3)).toFixed(2);
+  let alt = (90 - A)/2;
+
+  // --- Population density-based casualty estimate ---
+  let density = cityData[selectedCity] || 1000; // fallback
+  let casualtyFactor = Math.pow(mt, 0.5) * (density / 5000);
+  let casualties = Math.round(casualtyFactor * 1000);
+
+  document.getElementById("impact-energy").textContent = mt.toFixed(2);
+  document.getElementById("crater-diameter").textContent = crater;
+  document.getElementById("airburst-alt").textContent = alt.toFixed(1);
+  document.getElementById("casualties").textContent = casualties.toLocaleString();
+  document.getElementById("results").classList.add("visible");
+}
+
+// ---- NASA API Integration ----
+async function loadNASAData() {
+  const list = document.getElementById("nasa-asteroid-list");
+  list.style.display = "block";
+  list.innerHTML = "<option>Loading...</option>";
+  try {
+    const res = await fetch("https://api.nasa.gov/neo/rest/v1/neo/browse?api_key=DEMO_KEY");
+    const data = await res.json();
+    list.innerHTML = '<option selected disabled>Choose a real asteroid</option>';
+    data.near_earth_objects.slice(0, 25).forEach(obj => {
+      const name = obj.name;
+      const kmMin = obj.estimated_diameter.kilometers.estimated_diameter_min;
+      const kmMax = obj.estimated_diameter.kilometers.estimated_diameter_max;
+      const avg = ((kmMin + kmMax)/2)*1000;
+      const vel = obj.close_approach_data?.[0]?.relative_velocity?.kilometers_per_second || 20;
+      const option = document.createElement("option");
+      option.textContent = `${name} (~${avg.toFixed(0)} m)`;
+      option.value = JSON.stringify({diameter:avg,velocity:vel});
+      list.appendChild(option);
+    });
+  } catch(e) {
+    console.error(e);
+    list.innerHTML = "<option>Error loading NASA data</option>";
+  }
+}
+
+function applyNASAData(val) {
+  if(!val) return;
+  const data = JSON.parse(val);
+  const D = Math.min(data.diameter,1000);
+  const V = Math.min(Math.max(data.velocity,5),70);
+  document.getElementById("diameter").value = D;
+  document.getElementById("velocity").value = V;
+  document.getElementById("diameter-val").textContent = D.toFixed(0);
+  document.getElementById("velocity-val").textContent = V.toFixed(1);
+  if(D < 100) document.getElementById("density").value = 1000;
+  else if(D < 300) document.getElementById("density").value = 3000;
+  else if(D < 700) document.getElementById("density").value = 5000;
+  else document.getElementById("density").value = 8000;
+  const names = {1000:"Ice",2000:"Carbonaceous",3000:"Stony",5000:"Nickel-Iron",8000:"Pure Iron"};
+  document.getElementById("density-name").textContent = names[document.getElementById("density").value];
+}
+</script>
+</body>
+</html>
